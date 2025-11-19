@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Surprise For My Love</title>
+  <style>
+    :root{--bg1:#ffebf2;--bg2:#ffd6ea;--card:#fff0f6;--accent:#ff6b9a;--text:#3b0b18}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:Inter, 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--text);display:flex;align-items:flex-start;justify-content:center;padding:40px;flex-direction:column;gap:20px}
+    .container{width:min(980px,94vw)}
+    .card{background:linear-gradient(180deg, rgba(255,182,193,0.25), rgba(255,105,180,0.20));padding:28px;border-radius:18px;box-shadow:0 18px 50px rgba(5,10,20,0.08);margin-bottom:22px}
+    h1,h2{margin:0 0 10px}
+    p.lead{margin:0 0 12px;color:#5e2230}
+
+    .gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:12px}
+    .giftBtn{padding:14px;border-radius:12px;border:none;cursor:pointer;font-weight:700;background:linear-gradient(135deg,#ff9acb,#ff6b9a);color:#2b0a14;box-shadow:0 8px 22px rgba(255,105,180,0.18)}
+    .giftBtn:hover{transform:translateY(-6px)}
+
+    #overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(rgba(11,6,8,0.36),rgba(11,6,8,0.45));backdrop-filter:blur(4px);z-index:60}
+    #popup{width:92%;max-width:560px;background:radial-gradient(circle at 20% 20%, #fff5fb,#ffd7ec);border-radius:20px;padding:28px;position:relative;box-shadow:0 24px 70px rgba(2,6,23,0.2);overflow:hidden}
+    #popup h2{color:var(--accent);margin-bottom:8px}
+    #popup p{color:#3b0b18;font-size:18px;margin:0 0 8px}
+    #popup .small{font-size:13px;color:#6b2735}
+
+    .heart, .rose{position:absolute;font-size:20px;pointer-events:none;opacity:0;transform:translateY(30px) scale(0.6);animation:floatUp 4s linear forwards}
+    @keyframes floatUp{0%{opacity:0;transform:translateY(20px) scale(0.6)}30%{opacity:1}100%{opacity:0;transform:translateY(-160px) scale(1.2)}}
+
+    #confetti{position:fixed;inset:0;z-index:55;pointer-events:none}
+    .closeBtn{position:absolute;right:14px;top:12px;background:transparent;border:none;font-size:20px;cursor:pointer;color:#7a2333}
+
+    input.nickname{padding:12px 14px;border-radius:10px;border:1px solid #ff6b9a;font-size:16px;margin-bottom:12px;outline:none;width:80%}
+    button#nickBtn{padding:12px 16px;border-radius:12px;border:none;background:linear-gradient(135deg,#ff9acb,#ff6b9a);color:#2b0a14;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(255,105,180,0.25)}
+    button#nickBtn:hover{transform:scale(1.05)}
+
+    @media (max-width:520px){.giftBtn, button#nickBtn{padding:12px;font-size:14px}}
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" loop autoplay></audio>
+
+  <div class="container">
+    <div class="card">
+      <h1>💖 A Small Surprise</h1>
+      <p class="lead">Enter the nickname I call you:</p>
+      <input class="nickname" id="nicknameInput" placeholder="Your nickname here...">
+      <button id="nickBtn">Reveal Surprise</button>
+    </div>
+
+    <div class="card" id="giftSection" style="display:none">
+      <h2 style="color:var(--accent)">A Gift of Words Just for You 🎁</h2>
+      <p class="lead">Open any one. No pressure — only love.</p>
+
+      <div class="gifts">
+        <button class="giftBtn" data-msg="You are the softest part of my life — the place my heart goes when it needs peace.">🎁 Gift 1</button>
+        <button class="giftBtn" data-msg="Every moment with you feels like a small miracle I never want to end.">🎁 Gift 2</button>
+        <button class="giftBtn" data-msg="Your love feels like home — warm, safe, and exactly where I belong.">🎁 Gift 3</button>
+        <button class="giftBtn" data-msg="If hearts could speak, mine would whisper your name in every beat.">🎁 Gift 4</button>
+        <button class="giftBtn" data-msg="You deserve a life full of gentle mornings, soft kisses, and everything kind.">🎁 Gift 5</button>
+        <button class="giftBtn" data-msg="Loving you taught me that the right person makes the world feel lighter.">🎁 Gift 6</button>
+        <button class="giftBtn" data-msg="You are proof that angels exist — they just choose to walk among us sometimes.">🎁 Gift 7</button>
+        <button class="giftBtn" data-msg="I hope your heart always feels safe with me, today and every day.">🎁 Gift 8</button>
+        <button class="giftBtn" data-msg="You are rare — the kind of soul people search for but never find.">🎁 Gift 9</button>
+        <button class="giftBtn" data-msg="If I could give you anything, it would be the ability to see yourself through my eyes.">🎁 Gift 10</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+  <div id="overlay" role="dialog" aria-modal="true">
+    <div id="popup">
+      <button class="closeBtn" id="closeBtn" aria-label="Close">✕</button>
+      <h2 id="surpriseTitle">A Special Surprise</h2>
+      <p id="surpriseMsg"></p>
+      <div class="small">Made with a quiet, steady love — just for you.</div>
+    </div>
+  </div>
+
+  <script>
+    const overlay = document.getElementById('overlay');
+    const popup = document.getElementById('popup');
+    const surpriseTitle = document.getElementById('surpriseTitle');
+    const surpriseMsg = document.getElementById('surpriseMsg');
+    const closeBtn = document.getElementById('closeBtn');
+    const confettiCanvas = document.getElementById('confetti');
+    const ctx = confettiCanvas.getContext && confettiCanvas.getContext('2d');
+    const nicknameInput = document.getElementById('nicknameInput');
+    const nickBtn = document.getElementById('nickBtn');
+    const giftSection = document.getElementById('giftSection');
+
+    function showOverlay(){ overlay.style.display = 'flex'; }
+    function hideOverlay(){ overlay.style.display = 'none'; clearConfetti(); }
+
+    closeBtn.addEventListener('click', hideOverlay);
+    overlay.addEventListener('click', (e)=>{ if(e.target === overlay) hideOverlay(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') hideOverlay(); });
+
+    nickBtn.addEventListener('click', ()=>{
+      const name = nicknameInput.value.trim();
+      if(name){
+        surpriseTitle.textContent = 'For ' + name + ' 💖';
+        surpriseMsg.textContent = `You are deeply cherished, ${name}. May every moment bring warmth and joy!`;
+        showOverlay();
+        startConfetti();
+        spawnFloatingRoses();
+        giftSection.style.display = 'block';
+      } else {
+        alert('Please enter a nickname!');
+      }
+    });
+
+    function spawnFloatingRoses(){
+      popup.querySelectorAll('.rose').forEach(r=>r.remove());
+      for(let i=0;i<15;i++){
+        const r=document.createElement('div');
+        r.className='rose';
+        r.textContent='🌹';
+        r.style.left=(10+Math.random()*80)+'%';
+        r.style.bottom=(10+Math.random()*10)+'px';
+        const dur=3+Math.random()*2;
+        r.style.animationDuration=dur+'s';
+        popup.appendChild(r);
+        setTimeout(()=>r.remove(),(dur*1000)+200);
+      }
+    }
+
+    // Gift buttons behavior
+    document.querySelectorAll('.giftBtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const message = btn.dataset.msg || '';
+        surpriseTitle.textContent = 'A Message From My Heart';
+        surpriseMsg.textContent = message;
+        showOverlay();
+        startConfetti();
+        spawnFloatingRoses();
+      });
+    });
+
+    // Confetti code (reuse)
+    let W=innerWidth,H=innerHeight,particles=[],confettiActive=false;
+    function resize(){W=confettiCanvas.width=innerWidth;H=confettiCanvas.height=innerHeight;}
+    window.addEventListener('resize',resize); resize();
+    function createParticle(){ return {x:Math.random()*W,y:-10-Math.random()*H*0.2,vx:(Math.random()-0.5)*3,vy:1+Math.random()*3,size:6+Math.random()*8,wobble:Math.random()*100,wobbleSpeed:0.05+Math.random()*0.12,color:['#ff6b9a','#ffd166','#fffec7','#ffd6e7','#c6e6ff'][Math.floor(Math.random()*5)]};}
+    function startConfetti(){confettiActive=true; particles=[]; const count=Math.min(200,Math.max(80,Math.floor((W*H)/25000))); for(let i=0;i<count;i++) particles.push(createParticle()); requestAnimationFrame(draw); setTimeout(()=>confettiActive=false,5000);}
+    function draw(){if(!ctx)return; ctx.clearRect(0,0,W,H); for(let p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=0.03;p.wobble+=p.wobbleSpeed; const wob=Math.sin(p.wobble)*6; ctx.fillStyle=p.color; ctx.fillRect(p.x+wob,p.y,p.size,Math.max(2,p.size*0.6)); } if(confettiActive&&particles.length<500){for(let i=0;i<6;i++) particles.push(createParticle());} particles=particles.filter(p=>p.y<H+60); if(particles.length)requestAnimationFrame(draw); else ctx.clearRect(0,0,W,H);}
+    function clearConfetti(){particles=[]; if(ctx)ctx.clearRect(0,0,W,H);}
+  </script>
+</body>
+</html>
